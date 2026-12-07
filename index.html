@@ -2224,6 +2224,18 @@ html[data-theme="adscale-3d"] .adscale-unified-card .live-clock {color:#fff;text
 @media(max-height:650px) and (min-width:601px){html[data-theme="adscale-3d"] .adscale-unified-card {padding-top:100px}}
 @media print{html[data-theme="adscale-3d"] .adscale-unified-card{position:relative;top:auto}}
 
+/* Sticky search: mengikuti tinggi header tanpa menimpa banner. */
+@media screen {
+    html[data-theme="adscale-3d"] .adscale-unified-card + .sticky-top-group {
+        position: sticky;
+        top: var(--search-sticky-top, 0px);
+        z-index: 1100;
+    }
+    html[data-theme="adscale-3d"] .sticky-top-group .controls-row {
+        position: relative;
+        top: auto;
+    }
+}
 </style>
 </head>
 <body>
@@ -6806,5 +6818,20 @@ updateStatus();
 </div>
 
 
+<script>
+(() => {
+    const header = document.querySelector('.adscale-unified-card');
+    const search = document.querySelector('.adscale-unified-card + .sticky-top-group');
+    if (!header || !search) return;
+    const update = () => {
+        const top = parseFloat(getComputedStyle(header).top) || 0;
+        search.style.setProperty('--search-sticky-top', `${Math.ceil(header.getBoundingClientRect().height + top + 4)}px`);
+    };
+    update();
+    if ('ResizeObserver' in window) new ResizeObserver(update).observe(header);
+    window.addEventListener('resize', update);
+    window.addEventListener('load', update);
+})();
+</script>
 </body>
 </html>
